@@ -343,4 +343,346 @@
     }
 
     .player-card-name {
-  
+      font-weight: bold;
+      color: #fff;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .player-card-money {
+      color: var(--db-radar);
+      font-weight: bold;
+    }
+
+    .log-box {
+      background: #090b12;
+      border: 1px solid #283049;
+      border-radius: 8px;
+      height: 130px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .log-item {
+      margin-bottom: 4px;
+    }
+
+    .hl-gold { color: var(--db-yellow); font-weight: bold; }
+    .hl-green { color: var(--db-radar); font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ 七龍珠超 × 香港大富翁 ⚡</h1>
+  </header>
+
+  <div class="main-layout">
+    <!-- 棋盤容器 -->
+    <div class="board-container" id="board">
+      <div class="radar-center">
+        <div class="radar-rings"></div>
+        <div class="turn-indicator" id="turnIndicator">當前回合：孫悟空</div>
+        <div class="dice-value" id="diceVal">?</div>
+        <button class="btn-ki" id="rollBtn" onclick="playTurn()">聚氣爆發 (擲骰)</button>
+      </div>
+
+      <!-- 買地決策彈窗 -->
+      <div class="decision-overlay" id="decisionModal">
+        <div class="decision-card">
+          <div class="decision-title" id="decLandName">旺角 砵蘭街</div>
+          <div class="decision-details" id="decLandDetails">
+            售價：$1,000<br>過路費：$250
+          </div>
+          <div class="decision-actions">
+            <button class="btn-buy" onclick="confirmBuy(true)">🔥 佔領地盤</button>
+            <button class="btn-pass" onclick="confirmBuy(false)">💨 放棄保存氣力</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側戰士狀態欄 -->
+    <div class="scouter-board">
+      <div style="font-size: 1.05rem; font-weight: bold; color: #00f0ff; letter-spacing: 1px;">
+        📟 戰士氣力探測器 (SCOUTER)
+      </div>
+
+      <div class="players-list" id="playersContainer"></div>
+
+      <div style="font-size: 0.95rem; font-weight: bold; color: #cbd5e1; margin-top: 4px;">
+        📜 戰況即時日誌 (BATTLE LOG)
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <script>
+    // 正統七龍珠動漫角色立繪頭像 (PNG CDN)
+    const HEROES = [
+      {
+        id: 0,
+        name: "孫悟空",
+        title: "超藍界王拳",
+        avatar: "https://images.wikia.com/dragonball/images/e/e0/Goku_Super_Saiyan_Blue.png",
+        color: "#ff7700",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 1,
+        name: "比達",
+        title: "超藍進化",
+        avatar: "https://images.wikia.com/dragonball/images/2/23/Vegeta_Super_Saiyan_Blue.png",
+        color: "#0088ff",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 2,
+        name: "杜拉格斯",
+        title: "未來希望之劍",
+        avatar: "https://images.wikia.com/dragonball/images/3/3d/Trunks_Super_Saiyan_DBS.png",
+        color: "#aa44ff",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 3,
+        name: "短笛 (比克)",
+        title: "超級那美克星人",
+        avatar: "https://images.wikia.com/dragonball/images/7/70/Piccolo_DBS.png",
+        color: "#10b981",
+        money: 15000,
+        pos: 0
+      }
+    ];
+
+    // 16 格地塊配置
+    const TILES = [
+      { id: 0, name: "起點 (神龍殿)", price: 0, rent: 0, type: "start", col: 1, row: 6, img: "https://images.unsplash.com/photo-1508962914676-134849a727f0?w=200&auto=format&fit=crop&q=70" },
+      { id: 1, name: "旺角 砵蘭街", price: 1000, rent: 250, type: "land", col: 1, row: 5, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=70" },
+      { id: 2, name: "深水埗 鴨寮街", price: 1200, rent: 300, type: "land", col: 1, row: 4, img: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=200&auto=format&fit=crop&q=70" },
+      { id: 3, name: "廟街 夜市", price: 1400, rent: 350, type: "land", col: 1, row: 3, img: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=200&auto=format&fit=crop&q=70" },
+      { id: 4, name: "界王星 重力監獄", price: 0, rent: 0, type: "jail", col: 1, row: 2, img: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=200&auto=format&fit=crop&q=70" },
+      { id: 5, name: "尖沙咀 鐘樓", price: 2000, rent: 500, type: "land", col: 1, row: 1, img: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=200&auto=format&fit=crop&q=70" },
+      { id: 6, name: "維多利亞港", price: 2400, rent: 600, type: "land", col: 2, row: 1, img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=200&auto=format&fit=crop&q=70" },
+      { id: 7, name: "中環 蘭桂坊", price: 2600, rent: 650, type: "land", col: 3, row: 1, img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&auto=format&fit=crop&q=70" },
+      { id: 8, name: "萬能膠囊公司", price: 0, rent: 0, type: "chance", col: 4, row: 1, img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=70" },
+      { id: 9, name: "銅鑼灣 時代廣場", price: 3000, rent: 750, type: "land", col: 5, row: 1, img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=200&auto=format&fit=crop&q=70" },
+      { id: 10, name: "跑馬地 馬場", price: 3200, rent: 800, type: "land", col: 6, row: 1, img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=200&auto=format&fit=crop&q=70" },
+      { id: 11, name: "精神時光屋 (修煉)", price: 0, rent: 0, type: "rest", col: 6, row: 2, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=70" },
+      { id: 12, name: "太平山頂 凌霄閣", price: 3600, rent: 900, type: "land", col: 6, row: 3, img: "https://images.unsplash.com/photo-1536599018102-9f803c140fc1?w=200&auto=format&fit=crop&q=70" },
+      { id: 13, name: "西九文化區", price: 3400, rent: 850, type: "land", col: 6, row: 4, img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=200&auto=format&fit=crop&q=70" },
+      { id: 14, name: "香港國際機場", price: 2800, rent: 700, type: "land", col: 6, row: 5, img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=200&auto=format&fit=crop&q=70" },
+      { id: 15, name: "天下第一武道會", price: 0, rent: 0, type: "battle", col: 6, row: 6, img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&auto=format&fit=crop&q=70" }
+    ];
+
+    let currentTurn = 0;
+    let isRolling = false;
+    let pendingTile = null;
+    const ownership = {};
+
+    function initGame() {
+      const board = document.getElementById("board");
+      TILES.forEach(t => {
+        const cell = document.createElement("div");
+        cell.className = `tile ${t.type !== 'land' ? 'corner' : ''}`;
+        cell.id = `tile-${t.id}`;
+        cell.style.gridColumn = t.col;
+        cell.style.gridRow = t.row;
+
+        cell.innerHTML = `
+          <div class="owner-flag" id="flag-${t.id}"></div>
+          <img class="tile-img" src="${t.img}" alt="${t.name}" loading="lazy" />
+          <div class="tile-info">
+            <div class="tile-name">${t.name}</div>
+            ${t.type === 'land' ? `<div class="tile-price">$${t.price}</div>` : ''}
+          </div>
+        `;
+        board.appendChild(cell);
+      });
+
+      renderScouterHUD();
+      renderTokens();
+      appendLog("🔥 龍珠超動漫戰士空降香港！天下第一大富翁爭霸正式開啟！");
+    }
+
+    function renderScouterHUD() {
+      const container = document.getElementById("playersContainer");
+      container.innerHTML = "";
+      HEROES.forEach((h, index) => {
+        const card = document.createElement("div");
+        card.className = `player-card ${index === currentTurn ? 'active' : ''}`;
+        card.id = `card-${h.id}`;
+        card.innerHTML = `
+          <img class="player-card-avatar" src="${h.avatar}" style="border-color:${h.color};" />
+          <div class="player-card-info">
+            <div class="player-card-name" style="color:${h.color};">${h.name}</div>
+            <div style="font-size:0.7rem; color:#888;">${h.title}</div>
+            <div class="player-card-money">$${h.money}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      document.getElementById("turnIndicator").innerText = `當前回合：${HEROES[currentTurn].name}`;
+      document.getElementById("turnIndicator").style.color = HEROES[currentTurn].color;
+    }
+
+    function renderTokens() {
+      document.querySelectorAll(".player-token").forEach(el => el.remove());
+      const offsets = [
+        { x: -10, y: -10 },
+        { x: 10, y: -10 },
+        { x: -10, y: 10 },
+        { x: 10, y: 10 }
+      ];
+
+      HEROES.forEach((hero, index) => {
+        const targetTile = document.getElementById(`tile-${hero.pos}`);
+        if (!targetTile) return;
+
+        const token = document.createElement("div");
+        token.className = "player-token";
+        token.style.backgroundImage = `url('${hero.avatar}')`;
+        token.style.borderColor = hero.color;
+        token.style.boxShadow = `0 0 10px ${hero.color}`;
+        token.style.top = `calc(50% + ${offsets[index].y}px)`;
+        token.style.left = `calc(50% + ${offsets[index].x}px)`;
+        token.style.transform = `translate(-50%, -50%)`;
+
+        targetTile.appendChild(token);
+      });
+    }
+
+    function playTurn() {
+      if (isRolling) return;
+      isRolling = true;
+      document.getElementById("rollBtn").disabled = true;
+
+      const diceEl = document.getElementById("diceVal");
+      let count = 0;
+      const timer = setInterval(() => {
+        diceEl.innerText = Math.floor(Math.random() * 6) + 1;
+        count++;
+        if (count > 9) {
+          clearInterval(timer);
+          const roll = Math.floor(Math.random() * 6) + 1;
+          diceEl.innerText = roll;
+          processMove(roll);
+        }
+      }, 50);
+    }
+
+    function processMove(steps) {
+      const hero = HEROES[currentTurn];
+      const startPos = hero.pos;
+      hero.pos = (hero.pos + steps) % TILES.length;
+
+      if (hero.pos < startPos) {
+        hero.money += 2000;
+        appendLog(`✨ <span class="hl-gold">${hero.name}</span> 穿過神龍起點，補充元氣資金 $2,000！`);
+      }
+
+      renderTokens();
+      const tile = TILES[hero.pos];
+      appendLog(`🎲 ${hero.name} 擲出 ${steps} 點，瞬移至【${tile.name}】`);
+
+      setTimeout(() => {
+        handleTileOutcome(hero, tile);
+      }, 400);
+    }
+
+    function handleTileOutcome(hero, tile) {
+      if (tile.type === "land") {
+        const ownerId = ownership[tile.id];
+        if (ownerId === undefined) {
+          // 尚未有人佔領 -> 彈出買地決策彈窗讓玩家選擇
+          promptBuyProperty(hero, tile);
+          return;
+        } else if (ownerId !== hero.id) {
+          // 支付過路費
+          const owner = HEROES[ownerId];
+          const rent = tile.rent;
+          hero.money -= rent;
+          owner.money += rent;
+          appendLog(`💥 ${hero.name} 踩入 ${owner.name} 的領地！被徵收過路費 $${rent}`);
+        }
+      } else if (tile.type === "chance") {
+        const bonus = 1500;
+        hero.money += bonus;
+        appendLog(`🎁 萬能膠囊開啟！${hero.name} 獲得布馬的科研贊助 $${bonus}`);
+      } else if (tile.type === "battle") {
+        const prize = 1000;
+        hero.money += prize;
+        appendLog(`🥋 ${hero.name} 贏得天下第一武道會，獲得獎金 $${prize}！`);
+      }
+
+      nextTurn();
+    }
+
+    // 觸發買地決策彈窗
+    function promptBuyProperty(hero, tile) {
+      pendingTile = tile;
+      document.getElementById("decLandName").innerText = tile.name;
+      document.getElementById("decLandDetails").innerHTML = `
+        地段售價：<b style="color:var(--db-radar);">$${tile.price}</b><br>
+        基礎過路費：<b>$${tile.rent}</b><br>
+        您的剩餘資金：$${hero.money}
+      `;
+      document.getElementById("decisionModal").classList.add("active");
+    }
+
+    // 玩家點擊「佔領」或「放棄」
+    function confirmBuy(willBuy) {
+      document.getElementById("decisionModal").classList.remove("active");
+      const hero = HEROES[currentTurn];
+      const tile = pendingTile;
+
+      if (willBuy) {
+        if (hero.money >= tile.price) {
+          hero.money -= tile.price;
+          ownership[tile.id] = hero.id;
+
+          const flag = document.getElementById(`flag-${tile.id}`);
+          flag.style.display = "block";
+          flag.style.backgroundImage = `url('${hero.avatar}')`;
+          flag.style.borderColor = hero.color;
+          flag.style.boxShadow = `0 0 10px ${hero.color}`;
+
+          const tileEl = document.getElementById(`tile-${tile.id}`);
+          tileEl.style.borderColor = hero.color;
+
+          appendLog(`🏛️ <span class="hl-green">${hero.name}</span> 果斷拍板！以 $${tile.price} 佔領【${tile.name}】！`);
+        } else {
+          appendLog(`💨 ${hero.name} 資金不足，佔領失敗！`);
+        }
+      } else {
+        appendLog(`🚶 ${hero.name} 決定放棄購置【${tile.name}】，保存氣力資金。`);
+      }
+
+      pendingTile = null;
+      nextTurn();
+    }
+
+    function nextTurn() {
+      currentTurn = (currentTurn + 1) % HEROES.length;
+      renderScouterHUD();
+      isRolling = false;
+      document.getElementById("rollBtn").disabled = false;
+    }
+
+    function appendLog(txt) {
+      const box = document.getElementById("logBox");
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = `• ${txt}`;
+      box.prepend(item);
+    }
+
+    window.onload = initGame;
+  </script>
+</body>
+</html>
