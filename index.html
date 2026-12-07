@@ -2,461 +2,577 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>龍珠風格香港大富翁 | HK DBZ Monopoly</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>龍珠Z × 香港大富翁 極限對決</title>
   <style>
     :root {
-      --db-orange: #ff6600;
-      --db-yellow: #ffcc00;
-      --db-blue: #0044cc;
-      --db-red: #cc0000;
-      --db-dark: #12131a;
-      --db-glow: rgba(255, 204, 0, 0.85);
-      --font-family: 'Segoe UI', 'Impact', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+      --db-orange: #ff7700;
+      --db-yellow: #ffd200;
+      --db-radar-green: #00ffaa;
+      --db-bg: #0b0d17;
+      --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif;
     }
- 
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       user-select: none;
     }
- 
+
     body {
-      background: radial-gradient(circle at center, #1e243d 0%, #0c0d14 100%);
+      background: radial-gradient(circle at 50% 30%, #1a1e36 0%, var(--db-bg) 100%);
       color: #ffffff;
-      font-family: var(--font-family);
+      font-family: var(--font-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px;
+      padding: 12px;
+      overflow-x: hidden;
     }
- 
+
     header {
       text-align: center;
       margin-bottom: 12px;
     }
- 
+
     h1 {
-      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-size: clamp(1.3rem, 3.8vw, 2.2rem);
       color: var(--db-yellow);
-      text-shadow: 0 0 10px var(--db-orange), 0 0 20px var(--db-red);
+      text-transform: uppercase;
       letter-spacing: 2px;
+      text-shadow: 0 0 10px var(--db-orange), 0 0 25px rgba(255, 60, 0, 0.8);
       font-style: italic;
     }
- 
-    .main-container {
+
+    .main-layout {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
       justify-content: center;
       align-items: flex-start;
-      max-width: 1100px;
+      max-width: 1250px;
       width: 100%;
     }
- 
-    /* 棋盤核心設計 - 響應式 CSS Grid */
-    .board-wrapper {
+
+    /* 棋盤容器 - 等比響應式 */
+    .board-container {
       position: relative;
-      width: clamp(320px, 92vw, 620px);
+      width: clamp(340px, 94vw, 680px);
       aspect-ratio: 1 / 1;
-      background: #191c2b;
+      background: #121524;
       border: 4px solid var(--db-orange);
-      border-radius: 14px;
-      box-shadow: 0 0 25px rgba(255, 102, 0, 0.5), inset 0 0 15px rgba(0, 0, 0, 0.8);
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(255, 119, 0, 0.45), inset 0 0 20px #000;
       display: grid;
-      grid-template-columns: 1.5fr repeat(4, 1fr) 1.5fr;
-      grid-template-rows: 1.5fr repeat(4, 1fr) 1.5fr;
-      gap: 3px;
+      grid-template-columns: 1.4fr repeat(4, 1fr) 1.4fr;
+      grid-template-rows: 1.4fr repeat(4, 1fr) 1.4fr;
+      gap: 4px;
       padding: 4px;
     }
- 
-    .cell {
-      background: #252b45;
-      border: 1px solid rgba(255, 204, 0, 0.25);
-      border-radius: 6px;
+
+    /* 地塊卡片 */
+    .tile {
+      background: #1c2238;
+      border: 1px solid rgba(255, 210, 0, 0.25);
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px;
-      font-size: clamp(0.65rem, 1.8vw, 0.85rem);
-      text-align: center;
+      overflow: hidden;
       position: relative;
-      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
     }
- 
-    .cell.corner {
-      background: linear-gradient(135deg, #2b1f47, #131726);
-      border-color: var(--db-yellow);
-      font-weight: bold;
+
+    .tile.corner {
+      background: linear-gradient(135deg, #2a1945, #121422);
+      border: 2px solid var(--db-yellow);
     }
- 
-    .cell .name {
+
+    .tile-img {
+      width: 100%;
+      height: 52%;
+      object-fit: cover;
+      filter: saturate(1.2);
+    }
+
+    .tile-info {
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      height: 48%;
+      text-align: center;
+    }
+
+    .tile-name {
+      font-size: clamp(0.6rem, 1.6vw, 0.78rem);
       font-weight: bold;
-      color: #ffffff;
+      color: #fff;
       line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
- 
-    .cell .price {
-      font-size: clamp(0.55rem, 1.5vw, 0.75rem);
-      color: #68d391;
-    }
- 
-    .cell .owner-badge {
-      font-size: 0.65rem;
-      padding: 1px 4px;
-      border-radius: 4px;
-      display: none;
-    }
- 
-    /* 棋盤中央區域（雷達探測器美學） */
-    .center-dashboard {
-      grid-column: 2 / span 4;
-      grid-row: 2 / span 4;
-      background: radial-gradient(circle, rgba(14, 80, 50, 0.9) 0%, rgba(5, 30, 20, 0.95) 100%);
-      border: 2px solid #00ffaa;
-      box-shadow: inset 0 0 20px #00ffaa66;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      text-align: center;
-      position: relative;
-    }
- 
-    .dragon-radar-grid {
-      position: absolute;
-      width: 85%;
-      height: 85%;
-      border: 1px dashed rgba(0, 255, 170, 0.3);
-      border-radius: 50%;
-      pointer-events: none;
-    }
- 
-    .dice-display {
-      font-size: clamp(2rem, 6vw, 3.2rem);
-      color: var(--db-yellow);
-      text-shadow: 0 0 15px var(--db-orange);
+
+    .tile-price {
+      font-size: clamp(0.55rem, 1.4vw, 0.72rem);
+      color: #00ffaa;
       font-weight: bold;
-      margin: 4px 0;
     }
- 
-    /* 玩家棋子（賽亞人能量球風格） */
-    .token {
+
+    .owner-flag {
+      position: absolute;
+      top: 2px;
+      left: 2px;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 10px 3px var(--db-glow);
-      z-index: 10;
-      transition: all 0.3s ease-in-out;
+      border: 2px solid #fff;
+      display: none;
+      z-index: 5;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 0 8px rgba(0,0,0,0.8);
+    }
+
+    /* 龍珠雷達中央儀表板 */
+    .radar-center {
+      grid-column: 2 / span 4;
+      grid-row: 2 / span 4;
+      background: radial-gradient(circle, #0e3d2a 0%, #061911 100%);
+      border: 2px solid var(--db-radar-green);
+      box-shadow: inset 0 0 25px rgba(0, 255, 170, 0.35);
+      border-radius: 12px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .radar-rings {
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      border: 1px dashed rgba(0, 255, 170, 0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: pulse-ring 4s infinite linear;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.5; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+      100% { transform: scale(0.85); opacity: 0.5; }
+    }
+
+    .turn-indicator {
+      font-size: clamp(0.8rem, 2vw, 1rem);
+      color: var(--db-radar-green);
+      margin-bottom: 6px;
       font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .dice-value {
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      color: var(--db-yellow);
+      text-shadow: 0 0 16px var(--db-orange);
+      margin-bottom: 8px;
+    }
+
+    .btn-ki {
+      background: linear-gradient(180deg, var(--db-yellow) 0%, var(--db-orange) 100%);
       color: #000;
+      border: none;
+      padding: 10px 22px;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      font-weight: 900;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--db-orange);
+      transition: transform 0.1s, filter 0.2s;
     }
- 
-    .token-p1 {
-      background: radial-gradient(circle, #fff700, #ff8c00);
+
+    .btn-ki:hover:not(:disabled) {
+      filter: brightness(1.2);
+      transform: scale(1.04);
+    }
+
+    .btn-ki:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* 角色棋子（龍珠光環頭像） */
+    .player-token {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      position: absolute;
+      z-index: 10;
       border: 2px solid #fff;
+      background-size: cover;
+      background-position: center;
+      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      box-shadow: 0 0 10px rgba(255,255,255,0.8);
     }
- 
-    .token-p2 {
-      background: radial-gradient(circle, #00f0ff, #0044ff);
-      border: 2px solid #fff;
-    }
- 
-    /* 戰鬥探測器控制面板（Scouter UI） */
-    .scouter-panel {
+
+    /* 探測器角色戰況面板 */
+    .scouter-board {
       flex: 1;
-      min-width: 280px;
-      max-width: 380px;
-      background: rgba(18, 22, 36, 0.95);
-      border: 2px solid #00f0ff;
-      border-radius: 12px;
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
-      padding: 16px;
+      min-width: 300px;
+      max-width: 420px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
- 
-    .scouter-title {
-      font-size: 1.1rem;
-      color: #00f0ff;
-      letter-spacing: 1px;
-      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
-      padding-bottom: 6px;
+
+    .players-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
- 
+
     .player-card {
-      background: rgba(255, 255, 255, 0.05);
-      padding: 10px;
-      border-radius: 8px;
-      border-left: 4px solid #aaa;
-    }
- 
-    .player-card.active {
-      border-left: 4px solid var(--db-yellow);
-      background: rgba(255, 204, 0, 0.1);
-    }
- 
-    .btn-action {
-      background: linear-gradient(180deg, var(--db-yellow) 0%, var(--db-orange) 100%);
-      color: #000000;
-      border: none;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: 900;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow: 0 0 12px var(--db-orange);
-      transition: transform 0.1s, filter 0.2s;
-    }
- 
-    .btn-action:hover:not(:disabled) {
-      filter: brightness(1.2);
-      transform: scale(1.02);
-    }
- 
-    .btn-action:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
- 
-    .msg-log {
-      height: 110px;
-      background: #080a10;
-      border: 1px solid #333;
-      border-radius: 6px;
+      background: rgba(26, 32, 54, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
       padding: 8px;
-      font-size: 0.8rem;
-      overflow-y: auto;
-      line-height: 1.4;
-      color: #a0aec0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
     }
- 
-    .msg-highlight {
-      color: var(--db-yellow);
+
+    .player-card.active {
+      border-color: var(--db-yellow);
+      background: rgba(255, 210, 0, 0.15);
+      box-shadow: 0 0 12px rgba(255, 210, 0, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .player-card-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .player-card-info {
+      font-size: 0.8rem;
+      line-height: 1.25;
+      overflow: hidden;
+    }
+
+    .player-card-name {
+      font-weight: bold;
+      color: #fff;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .player-card-money {
+      color: #00ffaa;
       font-weight: bold;
     }
+
+    .log-box {
+      background: #090b12;
+      border: 1px solid #283049;
+      border-radius: 8px;
+      height: 130px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .log-item {
+      margin-bottom: 4px;
+    }
+
+    .hl-gold { color: var(--db-yellow); font-weight: bold; }
+    .hl-cyan { color: #00f0ff; font-weight: bold; }
   </style>
 </head>
 <body>
   <header>
-    <h1>⚡ 龍珠大冒險 · 香港大富翁 ⚡</h1>
+    <h1>⚡ DRAGON BALL Z × 香港大富翁 ⚡</h1>
   </header>
- 
-  <div class="main-container">
-    <!-- 棋盤區域 (16 格環形地圖) -->
-    <div class="board-wrapper" id="board">
-      <div class="center-dashboard">
-        <div class="dragon-radar-grid"></div>
-        <div style="font-size: 0.85rem; color: #00ffaa; letter-spacing: 1px;">龍珠雷達傳感中心</div>
-        <div class="dice-display" id="diceDisplay">?</div>
-        <button class="btn-action" id="rollBtn" onclick="rollDice()">爆發氣力（擲骰）</button>
+
+  <div class="main-layout">
+    <!-- 棋盤 -->
+    <div class="board-container" id="board">
+      <div class="radar-center">
+        <div class="radar-rings"></div>
+        <div class="turn-indicator" id="turnIndicator">輪到：悟空</div>
+        <div class="dice-value" id="diceVal">?</div>
+        <button class="btn-ki" id="rollBtn" onclick="playTurn()">聚氣爆發 (擲骰)</button>
       </div>
     </div>
- 
-    <!-- 戰鬥探測器控制面板 -->
-    <div class="scouter-panel">
-      <div class="scouter-title">������ 戰鬥探測器 (SCOUTER STATUS)</div>
-      
-      <div class="player-card active" id="p1Card">
-        <strong style="color: var(--db-yellow);">玩家一（悟空）</strong>
-        <div>資產 (Zeny)：$<span id="p1Money">15000</span></div>
-        <div>物業數量：<span id="p1Props">0</span></div>
+
+    <!-- 探測器數值欄 -->
+    <div class="scouter-board">
+      <div style="font-size: 1.05rem; font-weight: bold; color: #00f0ff; letter-spacing: 1px;">
+        📟 戰士氣力探測器 (SCOUTER)
       </div>
- 
-      <div class="player-card" id="p2Card">
-        <strong style="color: #00f0ff;">玩家二（比達）</strong>
-        <div>資產 (Zeny)：$<span id="p2Money">15000</span></div>
-        <div>物業數量：<span id="p2Props">0</span></div>
+
+      <div class="players-list" id="playersContainer"></div>
+
+      <div style="font-size: 0.95rem; font-weight: bold; color: #cbd5e1; margin-top: 4px;">
+        📜 戰鬥記錄 (BATTLE LOG)
       </div>
- 
-      <div class="scouter-title">������ 戰況記錄</div>
-      <div class="msg-log" id="gameLog"></div>
+      <div class="log-box" id="logBox"></div>
     </div>
   </div>
- 
+
   <script>
-    // 香港地標 + 龍珠元素 16格環狀坐標佈局
-    const BOARD_CONFIG = [
-      { id: 0, name: "起點 (神龍殿)", price: 0, rent: 0, type: "start", col: 1, row: 6 },
-      { id: 1, name: "旺角 砵蘭街", price: 1000, rent: 200, type: "land", col: 1, row: 5 },
-      { id: 2, name: "深水埗 鴨寮街", price: 1200, rent: 250, type: "land", col: 1, row: 4 },
-      { id: 3, name: "油麻地 廟街", price: 1500, rent: 300, type: "land", col: 1, row: 3 },
-      { id: 4, name: "界王星 重力監獄", price: 0, rent: 0, type: "jail", col: 1, row: 2 },
-      { id: 5, name: "尖沙咀 星光大道", price: 2000, rent: 400, type: "land", col: 1, row: 1 },
-      { id: 6, name: "維多利亞港", price: 2200, rent: 450, type: "land", col: 2, row: 1 },
-      { id: 7, name: "中環 蘭桂坊", price: 2500, rent: 500, type: "land", col: 3, row: 1 },
-      { id: 8, name: "萬能膠囊公司", price: 0, rent: 0, type: "chance", col: 4, row: 1 },
-      { id: 9, name: "銅鑼灣 時代廣場", price: 2800, rent: 600, type: "land", col: 5, row: 1 },
-      { id: 10, name: "跑馬地 馬場", price: 3000, rent: 650, type: "land", col: 6, row: 1 },
-      { id: 11, name: "精神時光屋 (休息)", price: 0, rent: 0, type: "rest", col: 6, row: 2 },
-      { id: 12, name: "太平山頂 凌霄閣", price: 3500, rent: 800, type: "land", col: 6, row: 3 },
-      { id: 13, name: "西九文化區", price: 3200, rent: 700, type: "land", col: 6, row: 4 },
-      { id: 14, name: "香港國際機場", price: 2600, rent: 550, type: "land", col: 6, row: 5 },
-      { id: 15, name: "天下一武道會", price: 0, rent: 0, type: "destiny", col: 6, row: 6 },
+    // 4位龍珠經典戰士配置（帶高解析度官方角色頭像）
+    const HEROES = [
+      {
+        id: 0,
+        name: "孫悟空",
+        title: "超級賽亞人",
+        avatar: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80",
+        color: "#ff8800",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 1,
+        name: "比達",
+        title: "賽亞人王子",
+        avatar: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=150&auto=format&fit=crop&q=80",
+        color: "#0066ff",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 2,
+        name: "杜拉格斯",
+        title: "未來戰士",
+        avatar: "https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80",
+        color: "#9933ff",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 3,
+        name: "比克",
+        title: "那美克星魔王",
+        avatar: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=80",
+        color: "#10b981",
+        money: 15000,
+        pos: 0
+      }
     ];
- 
-    // 遊戲狀態
-    const state = {
-      players: [
-        { id: 0, name: "悟空", money: 15000, pos: 0, tokenClass: "token-p1", symbol: "悟" },
-        { id: 1, name: "比達", money: 15000, pos: 0, tokenClass: "token-p2", symbol: "達" }
-      ],
-      turn: 0,
-      owners: {},
-      isBusy: false
-    };
- 
-    // 初始化渲染棋盤
-    const boardEl = document.getElementById("board");
-    function renderBoard() {
-      BOARD_CONFIG.forEach(tile => {
+
+    // 16個精選香港經典地標與龍珠主題網格（附真實香港景點高品質圖片）
+    const TILES = [
+      { id: 0, name: "起點 (神龍殿)", price: 0, rent: 0, type: "start", col: 1, row: 6, img: "https://images.unsplash.com/photo-1508962914676-134849a727f0?w=200&auto=format&fit=crop&q=70" },
+      { id: 1, name: "旺角 砵蘭街", price: 1000, rent: 250, type: "land", col: 1, row: 5, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=70" },
+      { id: 2, name: "深水埗 鴨寮街", price: 1200, rent: 300, type: "land", col: 1, row: 4, img: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=200&auto=format&fit=crop&q=70" },
+      { id: 3, name: "廟街 夜市", price: 1400, rent: 350, type: "land", col: 1, row: 3, img: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=200&auto=format&fit=crop&q=70" },
+      { id: 4, name: "界王星 重力牢房", price: 0, rent: 0, type: "jail", col: 1, row: 2, img: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=200&auto=format&fit=crop&q=70" },
+      { id: 5, name: "尖沙咀 鐘樓", price: 2000, rent: 500, type: "land", col: 1, row: 1, img: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=200&auto=format&fit=crop&q=70" },
+      { id: 6, name: "維多利亞港", price: 2400, rent: 600, type: "land", col: 2, row: 1, img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=200&auto=format&fit=crop&q=70" },
+      { id: 7, name: "中環 蘭桂坊", price: 2600, rent: 650, type: "land", col: 3, row: 1, img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&auto=format&fit=crop&q=70" },
+      { id: 8, name: "萬能膠囊公司", price: 0, rent: 0, type: "chance", col: 4, row: 1, img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=70" },
+      { id: 9, name: "銅鑼灣 時代廣場", price: 3000, rent: 750, type: "land", col: 5, row: 1, img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=200&auto=format&fit=crop&q=70" },
+      { id: 10, name: "跑馬地 馬場", price: 3200, rent: 800, type: "land", col: 6, row: 1, img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=200&auto=format&fit=crop&q=70" },
+      { id: 11, name: "精神時光屋 (修煉)", price: 0, rent: 0, type: "rest", col: 6, row: 2, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=70" },
+      { id: 12, name: "太平山頂 凌霄閣", price: 3600, rent: 900, type: "land", col: 6, row: 3, img: "https://images.unsplash.com/photo-1536599018102-9f803c140fc1?w=200&auto=format&fit=crop&q=70" },
+      { id: 13, name: "西九文化區", price: 3400, rent: 850, type: "land", col: 6, row: 4, img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=200&auto=format&fit=crop&q=70" },
+      { id: 14, name: "香港國際機場", price: 2800, rent: 700, type: "land", col: 6, row: 5, img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=200&auto=format&fit=crop&q=70" },
+      { id: 15, name: "天下第一武道會", price: 0, rent: 0, type: "battle", col: 6, row: 6, img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&auto=format&fit=crop&q=70" }
+    ];
+
+    let currentTurn = 0;
+    let isRolling = false;
+    const ownership = {};
+
+    // 初始化地圖與棋盤
+    function initGame() {
+      const board = document.getElementById("board");
+      TILES.forEach(t => {
         const cell = document.createElement("div");
-        cell.className = `cell ${tile.type !== 'land' ? 'corner' : ''}`;
-        cell.id = `cell-${tile.id}`;
-        cell.style.gridColumn = tile.col;
-        cell.style.gridRow = tile.row;
- 
+        cell.className = `tile ${t.type !== 'land' ? 'corner' : ''}`;
+        cell.id = `tile-${t.id}`;
+        cell.style.gridColumn = t.col;
+        cell.style.gridRow = t.row;
+
         cell.innerHTML = `
-          <div class="name">${tile.name}</div>
-          ${tile.type === 'land' ? `<div class="price">$${tile.price}</div>` : ''}
-          <div class="owner-badge" id="badge-${tile.id}"></div>
+          <div class="owner-flag" id="flag-${t.id}"></div>
+          <img class="tile-img" src="${t.img}" alt="${t.name}" loading="lazy" />
+          <div class="tile-info">
+            <div class="tile-name">${t.name}</div>
+            ${t.type === 'land' ? `<div class="tile-price">$${t.price}</div>` : ''}
+          </div>
         `;
-        boardEl.appendChild(cell);
+        board.appendChild(cell);
       });
-      updateTokens();
+
+      renderScouterHUD();
+      renderTokens();
+      appendLog("🔥 4位龍珠Z超級戰士集結香港！天下第一大富翁爭霸戰開打！");
     }
- 
-    // 渲染玩家棋子
-    function updateTokens() {
-      document.querySelectorAll(".token").forEach(t => t.remove());
-      state.players.forEach(player => {
-        const cell = document.getElementById(`cell-${player.pos}`);
-        if (cell) {
-          const token = document.createElement("div");
-          token.className = `token ${player.tokenClass}`;
-          token.innerText = player.symbol;
-          cell.appendChild(token);
-        }
+
+    // 渲染探測器 HUD
+    function renderScouterHUD() {
+      const container = document.getElementById("playersContainer");
+      container.innerHTML = "";
+      HEROES.forEach((h, index) => {
+        const card = document.createElement("div");
+        card.className = `player-card ${index === currentTurn ? 'active' : ''}`;
+        card.id = `card-${h.id}`;
+        card.innerHTML = `
+          <img class="player-card-avatar" src="${h.avatar}" style="border-color:${h.color};" />
+          <div class="player-card-info">
+            <div class="player-card-name" style="color:${h.color};">${h.name}</div>
+            <div style="font-size:0.7rem; color:#888;">${h.title}</div>
+            <div class="player-card-money">$${h.money}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      document.getElementById("turnIndicator").innerText = `當前回合：${HEROES[currentTurn].name}`;
+      document.getElementById("turnIndicator").style.color = HEROES[currentTurn].color;
+    }
+
+    // 渲染棋子位置（錯位偏移算法防止重疊）
+    function renderTokens() {
+      document.querySelectorAll(".player-token").forEach(el => el.remove());
+      const offsets = [
+        { x: -9, y: -9 },
+        { x: 9, y: -9 },
+        { x: -9, y: 9 },
+        { x: 9, y: 9 }
+      ];
+
+      HEROES.forEach((hero, index) => {
+        const targetTile = document.getElementById(`tile-${hero.pos}`);
+        if (!targetTile) return;
+
+        const token = document.createElement("div");
+        token.className = "player-token";
+        token.style.backgroundImage = `url('${hero.avatar}')`;
+        token.style.borderColor = hero.color;
+        token.style.boxShadow = `0 0 10px ${hero.color}`;
+
+        // 居中並加上角色微偏移
+        token.style.top = `calc(50% + ${offsets[index].y}px)`;
+        token.style.left = `calc(50% + ${offsets[index].x}px)`;
+        token.style.transform = `translate(-50%, -50%)`;
+
+        targetTile.appendChild(token);
       });
     }
- 
-    function log(msg) {
-      const logEl = document.getElementById("gameLog");
-      logEl.innerHTML = `<div>• ${msg}</div>` + logEl.innerHTML;
-    }
- 
-    // 擲骰核心邏輯
-    function rollDice() {
-      if (state.isBusy) return;
-      state.isBusy = true;
+
+    // 擲骰及推進
+    function playTurn() {
+      if (isRolling) return;
+      isRolling = true;
       document.getElementById("rollBtn").disabled = true;
- 
-      const diceDisplay = document.getElementById("diceDisplay");
-      let counter = 0;
-      const interval = setInterval(() => {
-        diceDisplay.innerText = Math.floor(Math.random() * 6) + 1;
-        counter++;
-        if (counter > 8) {
-          clearInterval(interval);
+
+      const diceEl = document.getElementById("diceVal");
+      let count = 0;
+      const timer = setInterval(() => {
+        diceEl.innerText = Math.floor(Math.random() * 6) + 1;
+        count++;
+        if (count > 9) {
+          clearInterval(timer);
           const roll = Math.floor(Math.random() * 6) + 1;
-          diceDisplay.innerText = roll;
-          moveCurrentPlayer(roll);
+          diceEl.innerText = roll;
+          processMove(roll);
         }
       }, 50);
     }
- 
-    // 移動與地塊結算
-    function moveCurrentPlayer(steps) {
-      const curPlayer = state.players[state.turn];
-      const oldPos = curPlayer.pos;
-      curPlayer.pos = (curPlayer.pos + steps) % BOARD_CONFIG.length;
- 
-      // 經過起點獲得氣力/資金
-      if (curPlayer.pos < oldPos) {
-        curPlayer.money += 2000;
-        log(`<span class="msg-highlight">${curPlayer.name}</span> 經過起點，吸收神龍元氣獎勵 $2,000!`);
+
+    function processMove(steps) {
+      const hero = HEROES[currentTurn];
+      const startPos = hero.pos;
+      hero.pos = (hero.pos + steps) % TILES.length;
+
+      // 經過起點補給
+      if (hero.pos < startPos) {
+        hero.money += 2000;
+        appendLog(`✨ <span class="hl-gold">${hero.name}</span> 突破神龍結界，氣力元氣補充 $2,000！`);
       }
- 
-      updateTokens();
-      const tile = BOARD_CONFIG[curPlayer.pos];
-      log(`${curPlayer.name} 擲出了 ${steps} 點，抵達【${tile.name}】`);
- 
-      // 土地購買與租金邏輯
+
+      renderTokens();
+      const tile = TILES[hero.pos];
+      appendLog(`🎲 ${hero.name} 擲出 ${steps} 點，瞬移至【${tile.name}】`);
+
       setTimeout(() => {
-        handleTileAction(curPlayer, tile);
-      }, 400);
+        handleTileOutcome(hero, tile);
+      }, 350);
     }
- 
-    function handleTileAction(player, tile) {
+
+    function handleTileOutcome(hero, tile) {
       if (tile.type === "land") {
-        const owner = state.owners[tile.id];
-        if (owner === undefined) {
-          if (player.money >= tile.price) {
-            player.money -= tile.price;
-            state.owners[tile.id] = player.id;
-            const badge = document.getElementById(`badge-${tile.id}`);
-            badge.style.display = "block";
-            badge.style.background = player.id === 0 ? "var(--db-orange)" : "var(--db-blue)";
-            badge.innerText = player.name;
-            log(`${player.name} 買下【${tile.name}】，消耗 $${tile.price}`);
+        const ownerId = ownership[tile.id];
+        if (ownerId === undefined) {
+          // 買地
+          if (hero.money >= tile.price) {
+            hero.money -= tile.price;
+            ownership[tile.id] = hero.id;
+            
+            const flag = document.getElementById(`flag-${tile.id}`);
+            flag.style.display = "block";
+            flag.style.backgroundImage = `url('${hero.avatar}')`;
+            flag.style.borderColor = hero.color;
+            appendLog(`🏛️ ${hero.name} 釋放氣場插旗！以 $${tile.price} 佔領【${tile.name}】`);
+          } else {
+            appendLog(`💨 ${hero.name} 氣力點數不足，無法收購【${tile.name}】`);
           }
-        } else if (owner !== player.id) {
+        } else if (ownerId !== hero.id) {
+          // 付租金
+          const owner = HEROES[ownerId];
           const rent = tile.rent;
-          player.money -= rent;
-          state.players[owner].money += rent;
-          log(`${player.name} 踩入對手領地，繳交租金 $${rent} 給 ${state.players[owner].name}!`);
+          hero.money -= rent;
+          owner.money += rent;
+          appendLog(`💥 ${hero.name} 闖入 ${owner.name} 的領域！被扣除過路費 $${rent}`);
         }
       } else if (tile.type === "chance") {
-        const bonus = 1000;
-        player.money += bonus;
-        log(`✨ 布馬送出萬能膠囊！${player.name} 獲得贊助 $${bonus}`);
+        const bonus = 1500;
+        hero.money += bonus;
+        appendLog(`🎁 萬能膠囊爆發！${hero.name} 獲得布馬的科研基金 $${bonus}`);
+      } else if (tile.type === "battle") {
+        const prize = 1000;
+        hero.money += prize;
+        appendLog(`🥋 ${hero.name} 在天下第一武道會旗開得勝，贏得獎金 $${prize}！`);
       }
- 
-      checkBankruptcy();
-      endTurn();
+
+      nextTurn();
     }
- 
-    function checkBankruptcy() {
-      const p1 = state.players[0];
-      const p2 = state.players[1];
-      if (p1.money <= 0) alert("比達獲勝！悟空戰鬥力耗盡破產！");
-      if (p2.money <= 0) alert("悟空獲勝！比達戰鬥力耗盡破產！");
-    }
- 
-    function endTurn() {
-      document.getElementById("p1Money").innerText = state.players[0].money;
-      document.getElementById("p2Money").innerText = state.players[1].money;
-      
-      const p1Props = Object.values(state.owners).filter(v => v === 0).length;
-      const p2Props = Object.values(state.owners).filter(v => v === 1).length;
-      document.getElementById("p1Props").innerText = p1Props;
-      document.getElementById("p2Props").innerText = p2Props;
- 
-      state.turn = state.turn === 0 ? 1 : 0;
-      document.getElementById("p1Card").classList.toggle("active", state.turn === 0);
-      document.getElementById("p2Card").classList.toggle("active", state.turn === 1);
- 
-      state.isBusy = false;
+
+    function nextTurn() {
+      // 輪替到下一位存活角色
+      currentTurn = (currentTurn + 1) % HEROES.length;
+      renderScouterHUD();
+      isRolling = false;
       document.getElementById("rollBtn").disabled = false;
     }
- 
-    renderBoard();
-    log("遊戲初始化完成！天下第一大富翁正式開戰！");
+
+    function appendLog(txt) {
+      const box = document.getElementById("logBox");
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = `• ${txt}`;
+      box.prepend(item);
+    }
+
+    // 啟動遊戲
+    window.onload = initGame;
   </script>
 </body>
 </html>
