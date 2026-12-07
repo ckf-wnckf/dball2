@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>龍珠Z × 香港大富翁 · 爭霸決策版</title>
+  <title>七龍珠Z × 香港大富翁 (修復終極版)</title>
   <style>
     :root {
       --db-orange: #ff7700;
@@ -29,21 +29,20 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px;
+      padding: 10px;
       overflow-x: hidden;
     }
 
     header {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     h1 {
-      font-size: clamp(1.3rem, 3.8vw, 2.2rem);
+      font-size: clamp(1.2rem, 3.6vw, 2rem);
       color: var(--db-yellow);
-      text-transform: uppercase;
       letter-spacing: 2px;
-      text-shadow: 0 0 12px var(--db-orange), 0 0 25px rgba(255, 60, 0, 0.8);
+      text-shadow: 0 0 10px var(--db-orange), 0 0 20px rgba(255, 60, 0, 0.8);
       font-style: italic;
     }
 
@@ -53,22 +52,22 @@
       gap: 16px;
       justify-content: center;
       align-items: flex-start;
-      max-width: 1250px;
+      max-width: 1200px;
       width: 100%;
     }
 
-    /* 棋盤佈局（外圍共 20 格：6x6 外框扣掉 4x4 中央雷達） */
+    /* 5x5 完美對稱閉環棋盤 (共 16 格外圍) */
     .board-container {
       position: relative;
-      width: clamp(340px, 94vw, 680px);
+      width: clamp(330px, 92vw, 640px);
       aspect-ratio: 1 / 1;
       background: #121524;
       border: 4px solid var(--db-orange);
       border-radius: 16px;
-      box-shadow: 0 0 30px rgba(255, 119, 0, 0.4), inset 0 0 20px #000;
+      box-shadow: 0 0 25px rgba(255, 119, 0, 0.4), inset 0 0 20px #000;
       display: grid;
-      grid-template-columns: 1.4fr repeat(4, 1fr) 1.4fr;
-      grid-template-rows: 1.4fr repeat(4, 1fr) 1.4fr;
+      grid-template-columns: 1.3fr repeat(3, 1fr) 1.3fr;
+      grid-template-rows: 1.3fr repeat(3, 1fr) 1.3fr;
       gap: 4px;
       padding: 4px;
     }
@@ -81,8 +80,8 @@
       flex-direction: column;
       overflow: hidden;
       position: relative;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.3s, transform 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+      transition: border-color 0.3s;
     }
 
     .tile.corner {
@@ -90,13 +89,11 @@
       border: 2px solid var(--db-yellow);
     }
 
-    .tile-badge {
-      height: 48%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(1.1rem, 2.8vw, 1.8rem);
-      background: rgba(255, 255, 255, 0.04);
+    .tile-img {
+      width: 100%;
+      height: 52%;
+      object-fit: cover;
+      filter: saturate(1.2);
     }
 
     .tile-info {
@@ -104,12 +101,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-around;
-      height: 52%;
+      height: 48%;
       text-align: center;
     }
 
     .tile-name {
-      font-size: clamp(0.6rem, 1.6vw, 0.78rem);
+      font-size: clamp(0.55rem, 1.5vw, 0.75rem);
       font-weight: bold;
       color: #fff;
       line-height: 1.1;
@@ -119,33 +116,32 @@
     }
 
     .tile-price {
-      font-size: clamp(0.55rem, 1.4vw, 0.72rem);
+      font-size: clamp(0.5rem, 1.3vw, 0.7rem);
       color: var(--db-radar);
       font-weight: bold;
     }
 
+    /* 角色旗標 (地產擁有印章) */
     .owner-flag {
       position: absolute;
       top: 3px;
       left: 3px;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid #fff;
       display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
-      font-weight: 900;
       z-index: 5;
-      color: #000;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      background-size: cover;
+      background-position: center;
+      background-color: #0b0d17;
+      box-shadow: 0 0 8px rgba(0,0,0,0.8);
     }
 
-    /* 中央雷達控制中樞 */
+    /* 5x5 核心雷達區域 (佔據中央 3x3) */
     .radar-center {
-      grid-column: 2 / span 4;
-      grid-row: 2 / span 4;
+      grid-column: 2 / span 3;
+      grid-row: 2 / span 3;
       background: radial-gradient(circle, #0e3d2a 0%, #061911 100%);
       border: 2px solid var(--db-radar);
       box-shadow: inset 0 0 25px rgba(0, 255, 170, 0.35);
@@ -161,52 +157,39 @@
 
     .radar-rings {
       position: absolute;
-      width: 78%;
-      height: 78%;
+      width: 85%;
+      height: 85%;
       border: 1px dashed rgba(0, 255, 170, 0.3);
       border-radius: 50%;
       pointer-events: none;
     }
 
     .turn-indicator {
-      font-size: clamp(0.85rem, 2vw, 1.05rem);
-      color: var(--db-radar);
-      margin-bottom: 4px;
+      font-size: clamp(0.8rem, 2vw, 1rem);
       font-weight: bold;
       letter-spacing: 1px;
-      z-index: 2;
+      margin-bottom: 4px;
     }
 
     .dice-value {
-      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
       font-weight: 900;
       color: var(--db-yellow);
-      text-shadow: 0 0 18px var(--db-orange);
+      text-shadow: 0 0 16px var(--db-orange);
       margin-bottom: 6px;
-      z-index: 2;
-    }
-
-    .status-text {
-      font-size: clamp(0.75rem, 1.7vw, 0.9rem);
-      color: #d1fae5;
-      margin-bottom: 10px;
-      text-align: center;
-      max-width: 90%;
-      z-index: 2;
     }
 
     .btn-ki {
       background: linear-gradient(180deg, var(--db-yellow) 0%, var(--db-orange) 100%);
       color: #000;
       border: none;
-      padding: 10px 22px;
-      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      padding: 8px 20px;
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
       font-weight: 900;
       border-radius: 30px;
       cursor: pointer;
       box-shadow: 0 0 15px var(--db-orange);
-      transition: transform 0.1s, filter 0.2s;
-      z-index: 2;
+      transition: transform 0.1s;
     }
 
     .btn-ki:hover:not(:disabled) {
@@ -222,24 +205,19 @@
 
     /* 角色棋子 */
     .player-token {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       position: absolute;
       z-index: 10;
       border: 2px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 900;
-      color: #000;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
-      transition: left 0.28s ease, top 0.28s ease;
-      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-color: #1a1e36;
+      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
-    /* 買地決策彈窗 */
+    /* 買地互動彈窗 */
     .decision-overlay {
       position: absolute;
       inset: 0;
@@ -265,12 +243,12 @@
       box-shadow: 0 0 20px rgba(255, 210, 0, 0.5);
       border-radius: 12px;
       padding: 16px;
-      max-width: 300px;
-      width: 92%;
+      max-width: 280px;
+      width: 90%;
     }
 
     .decision-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: bold;
       color: var(--db-yellow);
       margin-bottom: 8px;
@@ -297,12 +275,6 @@
       padding: 8px 14px;
       border-radius: 6px;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
-    }
-
-    .btn-buy:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
     }
 
     .btn-pass {
@@ -319,7 +291,7 @@
     .scouter-board {
       flex: 1;
       min-width: 300px;
-      max-width: 420px;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -349,20 +321,13 @@
       transform: translateY(-2px);
     }
 
-    .player-card.bankrupt {
-      opacity: 0.4;
-    }
-
     .player-card-avatar {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 2px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: #000;
+      object-fit: cover;
+      background-color: #0b0d17;
       flex-shrink: 0;
     }
 
@@ -374,47 +339,351 @@
 
     .player-card-name {
       font-weight: bold;
-      color: var(--db-yellow);
+      color: #fff;
       white-space: nowrap;
-      overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .log-box {
-      background: rgba(12, 18, 32, 0.9);
-      border: 1px solid rgba(0, 255, 170, 0.35);
-      border-radius: 10px;
-      padding: 10px;
-      height: 210px;
-      overflow-y: auto;
-      font-size: 0.8rem;
-      line-height: 1.5;
+    .player-card-money {
+      color: var(--db-radar);
+      font-weight: bold;
     }
 
-    .log-box div {
-      margin-bottom: 4px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
-      padding-bottom: 2px;
+    .log-box {
+      background: #090b12;
+      border: 1px solid #283049;
+      border-radius: 8px;
+      height: 130px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      overflow-y: auto;
+      line-height: 1.45;
     }
+
+    .log-item {
+      margin-bottom: 4px;
+    }
+
+    .hl-gold { color: var(--db-yellow); font-weight: bold; }
+    .hl-green { color: var(--db-radar); font-weight: bold; }
   </style>
 </head>
 <body>
   <header>
-    <h1>龍珠Z × 香港大富翁 · 爭霸決策版</h1>
+    <h1>⚡ 七龍珠超 × 香港大富翁 ⚡</h1>
   </header>
 
   <div class="main-layout">
+    <!-- 棋盤 -->
     <div class="board-container" id="board">
       <div class="radar-center">
         <div class="radar-rings"></div>
-        <div class="turn-indicator" id="turnIndicator">回合：悟空</div>
-        <div class="dice-value" id="diceValue">🎲</div>
-        <div class="status-text" id="statusText">按下「氣功擲骰」展開香港爭霸！</div>
-        <button class="btn-ki" id="rollBtn">氣功擲骰</button>
+        <div class="turn-indicator" id="turnIndicator">當前回合：孫悟空</div>
+        <div class="dice-value" id="diceVal">?</div>
+        <button class="btn-ki" id="rollBtn" onclick="playTurn()">聚氣爆發 (擲骰)</button>
       </div>
 
-      <div class="decision-overlay" id="decisionOverlay">
+      <!-- 買地決策彈窗 -->
+      <div class="decision-overlay" id="decisionModal">
         <div class="decision-card">
-          <div class="decision-title" id="decisionTitle">地塊決策</div>
-          <div class="decision-details" id="decisionDetails"></div>
+          <div class="decision-title" id="decLandName">地段名稱</div>
+          <div class="decision-details" id="decLandDetails"></div>
           <div class="decision-actions">
+            <button class="btn-buy" onclick="confirmBuy(true)">🔥 佔領地盤</button>
+            <button class="btn-pass" onclick="confirmBuy(false)">💨 保存氣力</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 探測器面板 -->
+    <div class="scouter-board">
+      <div style="font-size: 1.05rem; font-weight: bold; color: #00f0ff; letter-spacing: 1px;">
+        📟 戰士氣力探測器 (SCOUTER)
+      </div>
+
+      <div class="players-list" id="playersContainer"></div>
+
+      <div style="font-size: 0.95rem; font-weight: bold; color: #cbd5e1; margin-top: 4px;">
+        📜 戰況即時日誌 (BATTLE LOG)
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <script>
+    // 角色設定（配備高可靠性穩定圖源 + 專屬戰鬥氣場顏色）
+    const HEROES = [
+      {
+        id: 0,
+        name: "孫悟空",
+        title: "超藍界王拳",
+        avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=GokuBlue&backgroundColor=ff7700",
+        color: "#ff7700",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 1,
+        name: "比達",
+        title: "超藍深層爆發",
+        avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=VegetaSSB&backgroundColor=0088ff",
+        color: "#0088ff",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 2,
+        name: "杜拉格斯",
+        title: "未來希望之光",
+        avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=TrunksSword&backgroundColor=9933ff",
+        color: "#9933ff",
+        money: 15000,
+        pos: 0
+      },
+      {
+        id: 3,
+        name: "比克",
+        title: "魔王那美克星人",
+        avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=PiccoloDaimao&backgroundColor=10b981",
+        color: "#10b981",
+        money: 15000,
+        pos: 0
+      }
+    ];
+
+    // 5x5 環狀閉環地圖（正好 16 格，完美對齊四周，無缺口）
+    const TILES = [
+      // 下邊 (從左至右)
+      { id: 0, name: "起點 (神龍殿)", price: 0, rent: 0, type: "start", col: 1, row: 5, img: "https://images.unsplash.com/photo-1508962914676-134849a727f0?w=200&auto=format&fit=crop&q=70" },
+      { id: 1, name: "旺角 砵蘭街", price: 1000, rent: 250, type: "land", col: 1, row: 4, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=70" },
+      { id: 2, name: "深水埗 鴨寮街", price: 1200, rent: 300, type: "land", col: 1, row: 3, img: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=200&auto=format&fit=crop&q=70" },
+      { id: 3, name: "廟街 夜市", price: 1400, rent: 350, type: "land", col: 1, row: 2, img: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=200&auto=format&fit=crop&q=70" },
+      // 左上角及頂邊
+      { id: 4, name: "界王星 重力監獄", price: 0, rent: 0, type: "jail", col: 1, row: 1, img: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=200&auto=format&fit=crop&q=70" },
+      { id: 5, name: "尖沙咀 鐘樓", price: 2000, rent: 500, type: "land", col: 2, row: 1, img: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=200&auto=format&fit=crop&q=70" },
+      { id: 6, name: "維多利亞港", price: 2400, rent: 600, type: "land", col: 3, row: 1, img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=200&auto=format&fit=crop&q=70" },
+      { id: 7, name: "中環 蘭桂坊", price: 2600, rent: 650, type: "land", col: 4, row: 1, img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&auto=format&fit=crop&q=70" },
+      // 右上角及右邊
+      { id: 8, name: "萬能膠囊公司", price: 0, rent: 0, type: "chance", col: 5, row: 1, img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=70" },
+      { id: 9, name: "銅鑼灣 時代廣場", price: 3000, rent: 750, type: "land", col: 5, row: 2, img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=200&auto=format&fit=crop&q=70" },
+      { id: 10, name: "跑馬地 馬場", price: 3200, rent: 800, type: "land", col: 5, row: 3, img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=200&auto=format&fit=crop&q=70" },
+      { id: 11, name: "精神時光屋 (修煉)", price: 0, rent: 0, type: "rest", col: 5, row: 4, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=70" },
+      // 右下角及底邊
+      { id: 12, name: "天下第一武道會", price: 0, rent: 0, type: "battle", col: 5, row: 5, img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&auto=format&fit=crop&q=70" },
+      { id: 13, name: "太平山頂 凌霄閣", price: 3600, rent: 900, type: "land", col: 4, row: 5, img: "https://images.unsplash.com/photo-1536599018102-9f803c140fc1?w=200&auto=format&fit=crop&q=70" },
+      { id: 14, name: "西九文化區", price: 3400, rent: 850, type: "land", col: 3, row: 5, img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=200&auto=format&fit=crop&q=70" },
+      { id: 15, name: "香港國際機場", price: 2800, rent: 700, type: "land", col: 2, row: 5, img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=200&auto=format&fit=crop&q=70" }
+    ];
+
+    let currentTurn = 0;
+    let isRolling = false;
+    let pendingTile = null;
+    const ownership = {};
+
+    function initGame() {
+      const board = document.getElementById("board");
+      TILES.forEach(t => {
+        const cell = document.createElement("div");
+        cell.className = `tile ${t.type !== 'land' ? 'corner' : ''}`;
+        cell.id = `tile-${t.id}`;
+        cell.style.gridColumn = t.col;
+        cell.style.gridRow = t.row;
+
+        cell.innerHTML = `
+          <div class="owner-flag" id="flag-${t.id}"></div>
+          <img class="tile-img" src="${t.img}" alt="${t.name}" loading="lazy" />
+          <div class="tile-info">
+            <div class="tile-name">${t.name}</div>
+            ${t.type === 'land' ? `<div class="tile-price">$${t.price}</div>` : ''}
+          </div>
+        `;
+        board.appendChild(cell);
+      });
+
+      renderScouterHUD();
+      renderTokens();
+      appendLog("🔥 5×5 閉環香港大富翁初始化完成！天下第一爭霸開打！");
+    }
+
+    function renderScouterHUD() {
+      const container = document.getElementById("playersContainer");
+      container.innerHTML = "";
+      HEROES.forEach((h, index) => {
+        const card = document.createElement("div");
+        card.className = `player-card ${index === currentTurn ? 'active' : ''}`;
+        card.id = `card-${h.id}`;
+        card.innerHTML = `
+          <img class="player-card-avatar" src="${h.avatar}" style="border-color:${h.color};" />
+          <div class="player-card-info">
+            <div class="player-card-name" style="color:${h.color};">${h.name}</div>
+            <div style="font-size:0.7rem; color:#888;">${h.title}</div>
+            <div class="player-card-money">$${h.money}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      document.getElementById("turnIndicator").innerText = `當前回合：${HEROES[currentTurn].name}`;
+      document.getElementById("turnIndicator").style.color = HEROES[currentTurn].color;
+    }
+
+    function renderTokens() {
+      document.querySelectorAll(".player-token").forEach(el => el.remove());
+      const offsets = [
+        { x: -9, y: -9 },
+        { x: 9, y: -9 },
+        { x: -9, y: 9 },
+        { x: 9, y: 9 }
+      ];
+
+      HEROES.forEach((hero, index) => {
+        const targetTile = document.getElementById(`tile-${hero.pos}`);
+        if (!targetTile) return;
+
+        const token = document.createElement("div");
+        token.className = "player-token";
+        token.style.backgroundImage = `url('${hero.avatar}')`;
+        token.style.borderColor = hero.color;
+        token.style.boxShadow = `0 0 10px ${hero.color}`;
+        token.style.top = `calc(50% + ${offsets[index].y}px)`;
+        token.style.left = `calc(50% + ${offsets[index].x}px)`;
+        token.style.transform = `translate(-50%, -50%)`;
+
+        targetTile.appendChild(token);
+      });
+    }
+
+    function playTurn() {
+      if (isRolling) return;
+      isRolling = true;
+      document.getElementById("rollBtn").disabled = true;
+
+      const diceEl = document.getElementById("diceVal");
+      let count = 0;
+      const timer = setInterval(() => {
+        diceEl.innerText = Math.floor(Math.random() * 6) + 1;
+        count++;
+        if (count > 8) {
+          clearInterval(timer);
+          const roll = Math.floor(Math.random() * 6) + 1;
+          diceEl.innerText = roll;
+          processMove(roll);
+        }
+      }, 50);
+    }
+
+    function processMove(steps) {
+      const hero = HEROES[currentTurn];
+      const startPos = hero.pos;
+      hero.pos = (hero.pos + steps) % TILES.length;
+
+      // 經過起點補充元氣
+      if (hero.pos < startPos) {
+        hero.money += 2000;
+        appendLog(`✨ <span class="hl-gold">${hero.name}</span> 穿過神龍殿起點，吸收元氣獎金 $2,000！`);
+      }
+
+      renderTokens();
+      const tile = TILES[hero.pos];
+      appendLog(`🎲 ${hero.name} 擲出 ${steps} 點，瞬移至【${tile.name}】`);
+
+      setTimeout(() => {
+        handleTileOutcome(hero, tile);
+      }, 350);
+    }
+
+    function handleTileOutcome(hero, tile) {
+      if (tile.type === "land") {
+        const ownerId = ownership[tile.id];
+        if (ownerId === undefined) {
+          // 自由決定買地
+          promptBuyProperty(hero, tile);
+          return;
+        } else if (ownerId !== hero.id) {
+          // 支付租金
+          const owner = HEROES[ownerId];
+          const rent = tile.rent;
+          hero.money -= rent;
+          owner.money += rent;
+          appendLog(`💥 ${hero.name} 踩入 ${owner.name} 的領地！被扣除過路費 $${rent}`);
+        }
+      } else if (tile.type === "chance") {
+        const bonus = 1500;
+        hero.money += bonus;
+        appendLog(`🎁 萬能膠囊開啟！${hero.name} 獲得布馬贊助 $${bonus}`);
+      } else if (tile.type === "battle") {
+        const prize = 1000;
+        hero.money += prize;
+        appendLog(`🥋 ${hero.name} 贏得天下第一武道會，獲得獎金 $${prize}！`);
+      }
+
+      nextTurn();
+    }
+
+    function promptBuyProperty(hero, tile) {
+      pendingTile = tile;
+      document.getElementById("decLandName").innerText = tile.name;
+      document.getElementById("decLandDetails").innerHTML = `
+        地段售價：<b style="color:var(--db-radar);">$${tile.price}</b><br>
+        基礎過路費：<b>$${tile.rent}</b><br>
+        您的剩餘資金：$${hero.money}
+      `;
+      document.getElementById("decisionModal").classList.add("active");
+    }
+
+    function confirmBuy(willBuy) {
+      document.getElementById("decisionModal").classList.remove("active");
+      const hero = HEROES[currentTurn];
+      const tile = pendingTile;
+
+      if (willBuy) {
+        if (hero.money >= tile.price) {
+          hero.money -= tile.price;
+          ownership[tile.id] = hero.id;
+
+          const flag = document.getElementById(`flag-${tile.id}`);
+          flag.style.display = "block";
+          flag.style.backgroundImage = `url('${hero.avatar}')`;
+          flag.style.borderColor = hero.color;
+          flag.style.boxShadow = `0 0 10px ${hero.color}`;
+
+          const tileEl = document.getElementById(`tile-${tile.id}`);
+          tileEl.style.borderColor = hero.color;
+
+          appendLog(`🏛️ <span class="hl-green">${hero.name}</span> 拍板佔領【${tile.name}】！消耗 $${tile.price}`);
+        } else {
+          appendLog(`💨 ${hero.name} 氣力資金不足，佔領失敗！`);
+        }
+      } else {
+        appendLog(`🚶 ${hero.name} 放棄佔領【${tile.name}】。`);
+      }
+
+      pendingTile = null;
+      nextTurn();
+    }
+
+    function nextTurn() {
+      // 破產判定
+      if (HEROES[currentTurn].money <= 0) {
+        appendLog(`💀 <span style="color:#ef4444;">${HEROES[currentTurn].name} 氣力耗盡宣告破產！</span>`);
+      }
+
+      currentTurn = (currentTurn + 1) % HEROES.length;
+      renderScouterHUD();
+      isRolling = false;
+      document.getElementById("rollBtn").disabled = false;
+    }
+
+    function appendLog(txt) {
+      const box = document.getElementById("logBox");
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = `• ${txt}`;
+      box.prepend(item);
+    }
+
+    window.onload = initGame;
+  </script>
+</body>
+</html>
